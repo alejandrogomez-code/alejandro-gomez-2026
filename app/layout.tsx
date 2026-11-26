@@ -5,6 +5,15 @@ import { ToastProvider } from '@/components/ui/Toast';
 export const metadata: Metadata = {
   title: 'Vida · Panel personal',
   description: 'Objetivos, hábitos y salud en un solo lugar.',
+  applicationName: 'Vida',
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icons/icon.svg', type: 'image/svg+xml' },
+    ],
+    apple: '/icons/apple-touch-icon.png',
+  },
+  appleWebApp: { capable: true, title: 'Vida', statusBarStyle: 'default' },
 };
 
 export const viewport: Viewport = {
