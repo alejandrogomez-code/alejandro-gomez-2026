@@ -425,7 +425,7 @@ export default function DeudasPage() {
                 <div className="h-48" aria-label="Evolución del saldo total">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={plan.timeline} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid, #e0daf0)" vertical={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid, #e8e3d9)" vertical={false} />
                       <XAxis dataKey="month" tickLine={false} axisLine={false} fontSize={11} tickFormatter={(value) => `${value}m`} />
                       <YAxis
                         tickLine={false}
@@ -446,7 +446,7 @@ export default function DeudasPage() {
                           ) : null
                         }
                       />
-                      <Area type="monotone" dataKey="balance" stroke="#3f7d14" fill="#a3e06a" fillOpacity={0.5} strokeWidth={2} />
+                      <Area type="monotone" dataKey="balance" stroke="#4a7a22" fill="#b6d295" fillOpacity={0.5} strokeWidth={2} />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>

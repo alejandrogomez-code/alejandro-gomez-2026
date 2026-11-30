@@ -11,6 +11,7 @@ const TONE_TO_ACCENT: Record<Tone, Accent> = {
   plum: 'plum',
   clay: 'clay',
   leaf: 'leaf',
+  rose: 'rose',
   neutral: 'neutral',
   success: 'brand',
   warning: 'amber',

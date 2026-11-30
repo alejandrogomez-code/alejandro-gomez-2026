@@ -32,9 +32,9 @@ const WEATHER_ICONS: Record<string, LucideIcon> = {
   storm: CloudLightning,
 };
 
-type Load<T> = { status: 'loading' } | { status: 'error' } | { status: 'ok'; data: T };
+export type Load<T> = { status: 'loading' } | { status: 'error' } | { status: 'ok'; data: T };
 
-function useJson<T>(url: string): Load<T> {
+export function useJson<T>(url: string): Load<T> {
   const [state, setState] = useState<Load<T>>({ status: 'loading' });
   useEffect(() => {
     let alive = true;
@@ -51,13 +51,13 @@ function useJson<T>(url: string): Load<T> {
 
 const round = (value: number) => Math.round(value);
 
-function WeatherCard() {
+export function WeatherCard() {
   const state = useJson<WeatherInfo>('/api/inicio/clima');
 
   return (
     <section
       aria-label="Clima en Córdoba"
-      className="flex flex-col gap-3 rounded-3xl bg-ocean-200 p-5 text-ocean-900"
+      className="flex flex-col gap-3 rounded-3xl bg-ocean-50 p-5 text-ocean-900 dark:bg-ocean-500/10 dark:text-ocean-50"
     >
       <span className="text-xs font-extrabold uppercase tracking-wide">Clima · Córdoba</span>
 
@@ -103,14 +103,15 @@ function WeatherCard() {
   );
 }
 
-function SaintCard() {
-  const state = useJson<SaintInfo>('/api/inicio/santo');
+/** Santo del día. Con `date` (YYYY-MM-DD) muestra el de ese día. */
+export function SaintCard({ date }: { date?: string } = {}) {
+  const state = useJson<SaintInfo>(date ? `/api/inicio/santo?date=${date}` : '/api/inicio/santo');
   const [open, setOpen] = useState(false);
 
   return (
     <section
       aria-label="Santo del día"
-      className="flex flex-col gap-3 rounded-3xl bg-brand-100 p-5 text-brand-900 dark:bg-brand-400/15 dark:text-brand-50"
+      className="flex flex-col gap-3 rounded-3xl bg-rose-50 p-5 text-rose-900 dark:bg-rose-500/10 dark:text-rose-50"
     >
       <span className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide">
         <Flame className="h-4 w-4" aria-hidden="true" />
@@ -160,12 +161,12 @@ function SaintCard() {
   );
 }
 
-function ToggleButton({ open, onClick }: { open: boolean; onClick: () => void }) {
+export function ToggleButton({ open, onClick }: { open: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1 rounded-full bg-white/60 px-3 py-1.5 text-xs font-bold transition hover:bg-white dark:bg-white/10 dark:hover:bg-white/20"
+      className="inline-flex items-center gap-1 rounded-full bg-sand-100 px-3 py-1.5 text-xs font-bold transition hover:bg-sand-200 dark:bg-white/10 dark:hover:bg-white/20"
       aria-expanded={open}
     >
       {open ? 'Mostrar menos' : 'Leer completo'}
@@ -174,15 +175,16 @@ function ToggleButton({ open, onClick }: { open: boolean; onClick: () => void })
   );
 }
 
-function GospelCard() {
-  const state = useJson<GospelInfo>('/api/inicio/evangelio');
-  const [gospelOpen, setGospelOpen] = useState(false);
+/** Evangelio y reflexión del día. Con `date` (YYYY-MM-DD) muestra los de ese día. */
+export function GospelCard({ date, defaultOpen = false }: { date?: string; defaultOpen?: boolean } = {}) {
+  const state = useJson<GospelInfo>(date ? `/api/inicio/evangelio?date=${date}` : '/api/inicio/evangelio');
+  const [gospelOpen, setGospelOpen] = useState(defaultOpen);
   const [reflectionOpen, setReflectionOpen] = useState(false);
 
   return (
     <section
       aria-label="Evangelio del día"
-      className="flex flex-col gap-3 rounded-3xl bg-amber-100 p-5 text-amber-900 dark:bg-amber-400/15 dark:text-amber-50"
+      className="flex flex-col gap-3 rounded-3xl bg-white p-5 text-sand-900 shadow-card dark:bg-sand-900 dark:text-sand-50"
     >
       <span className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide">
         <BookOpen className="h-4 w-4" aria-hidden="true" />
@@ -211,7 +213,7 @@ function GospelCard() {
           </div>
 
           {state.data.reflection ? (
-            <div className="mt-1 flex flex-col gap-2 rounded-2xl bg-white/55 p-4 dark:bg-white/5">
+            <div className="mt-1 flex flex-col gap-2 rounded-2xl bg-sand-50 p-4 ring-1 ring-sand-200 dark:bg-white/5 dark:ring-sand-800">
               <span className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide">
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
                 Reflexión

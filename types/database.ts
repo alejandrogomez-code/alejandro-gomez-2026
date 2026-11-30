@@ -19,6 +19,8 @@ export type Currency = 'ARS' | 'USD';
 export type MovementKind = 'ingreso' | 'egreso';
 export type DebtKind = 'tarjeta' | 'prestamo' | 'personal' | 'hipoteca' | 'otro';
 export type DebtStatus = 'activa' | 'cancelada';
+/** Momento del día de una tarea, para ordenar el Inicio. */
+export type DayPart = 'manana' | 'tarde' | 'noche';
 export type InvestmentKind = 'plazo_fijo' | 'fci' | 'dolares' | 'acciones' | 'cedears' | 'bonos' | 'cripto' | 'otro';
 
 export interface Database {
@@ -367,6 +369,7 @@ export interface Database {
           done: boolean;
           done_at: string | null;
           meeting_id: string | null;
+          day_part: DayPart | null;
           created_at: string;
           updated_at: string;
         };
@@ -380,6 +383,7 @@ export interface Database {
           done?: boolean;
           done_at?: string | null;
           meeting_id?: string | null;
+          day_part?: DayPart | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -393,6 +397,7 @@ export interface Database {
           done?: boolean;
           done_at?: string | null;
           meeting_id?: string | null;
+          day_part?: DayPart | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -485,6 +490,36 @@ export interface Database {
           notes?: string | null;
           created_at?: string;
           updated_at?: string;
+        };
+        Relationships: [];
+      };
+      reflections: {
+        Row: {
+          id: string;
+          user_id: string;
+          date: string;
+          body: string;
+          tag: string | null;
+          gospel_ref: string | null;
+          saint: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          date?: string;
+          body: string;
+          tag?: string | null;
+          gospel_ref?: string | null;
+          saint?: string | null;
+        };
+        Update: {
+          date?: string;
+          body?: string;
+          tag?: string | null;
+          gospel_ref?: string | null;
+          saint?: string | null;
         };
         Relationships: [];
       };
@@ -737,6 +772,7 @@ export type Task = Database['public']['Tables']['tasks']['Row'];
 export type Deadline = Database['public']['Tables']['deadlines']['Row'];
 export type Book = Database['public']['Tables']['books']['Row'];
 export type Note = Database['public']['Tables']['notes']['Row'];
+export type Reflection = Database['public']['Tables']['reflections']['Row'];
 export type WeeklyReview = Database['public']['Tables']['weekly_reviews']['Row'];
 export type FinanceDebt = Database['public']['Tables']['finance_debts']['Row'];
 export type FinanceMovement = Database['public']['Tables']['finance_movements']['Row'];
