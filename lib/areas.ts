@@ -1,4 +1,4 @@
-import { Briefcase, Compass, HeartPulse, Sparkles, Target, Wallet } from 'lucide-react';
+import { Briefcase, Compass, Feather, HeartPulse, Sparkles, Target, Wallet } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Accent } from '@/lib/accents';
 import type { Area, WorkArea } from '@/types/database';
@@ -24,6 +24,9 @@ export const AREAS: Record<Area, AreaMeta> = {
 
 /** Color y ícono de la sección Economía y Finanzas. */
 export const FINANCE_META = { label: 'Economía y Finanzas', short: 'Finanzas', accent: 'leaf' as Accent, icon: Wallet, href: '/finanzas' };
+
+/** Color y ícono de la sección Reflexiones (bitácora diaria). */
+export const REFLECTIONS_META = { label: 'Reflexiones', short: 'Reflexión', accent: 'rose' as Accent, icon: Feather, href: '/reflexiones' };
 
 /** Color y ícono de la sección Objetivos. */
 export const GOALS_META = { label: 'Objetivos', accent: 'amber' as Accent, icon: Target };

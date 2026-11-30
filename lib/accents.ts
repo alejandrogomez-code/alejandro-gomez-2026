@@ -1,11 +1,11 @@
 import type { ProjectColor } from '@/types/database';
 
 /**
- * El violeta es el color de acción. El resto son tintes de estado o de
+ * El verde salvia es el color de acción. El resto son tintes de estado o de
  * categoría para los chips de icono. Las clases van escritas completas
  * (no interpoladas) para que Tailwind las incluya en el build.
  */
-export type Accent = 'brand' | 'ocean' | 'amber' | 'plum' | 'clay' | 'leaf' | 'neutral';
+export type Accent = 'brand' | 'ocean' | 'amber' | 'plum' | 'clay' | 'leaf' | 'rose' | 'neutral';
 
 interface AccentClasses {
   /** Chip cuadrado del icono en filas y tarjetas. */
@@ -78,6 +78,15 @@ export const ACCENTS: Record<Accent, AccentClasses> = {
     soft: 'bg-leaf-50 dark:bg-leaf-500/10',
     solid: 'bg-leaf-500 text-white dark:bg-leaf-500',
     dot: 'bg-leaf-500 dark:bg-leaf-300',
+  },
+  rose: {
+    chip: 'bg-rose-200 text-rose-800 dark:bg-rose-300 dark:text-rose-900',
+    bar: 'bg-rose-500 dark:bg-rose-300',
+    text: 'text-rose-600 dark:text-rose-200',
+    pill: 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-200',
+    soft: 'bg-rose-50 dark:bg-rose-500/10',
+    solid: 'bg-rose-500 text-white dark:bg-rose-500',
+    dot: 'bg-rose-500 dark:bg-rose-300',
   },
   neutral: {
     chip: 'bg-sand-100 text-sand-600 dark:bg-sand-800 dark:text-sand-400',

@@ -23,7 +23,7 @@ export function Sidebar({ email }: { email: string }) {
   return (
     <aside className="sticky top-4 hidden max-h-[calc(100vh-2rem)] w-60 shrink-0 flex-col overflow-y-auto rounded-3xl bg-white shadow-card lg:flex dark:bg-sand-900">
       <div className="flex items-center gap-2.5 px-5 py-5">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-clay-300 text-sm font-extrabold text-brand-800">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-100 text-sm font-extrabold text-brand-700">
           V
         </span>
         <span className="min-w-0">

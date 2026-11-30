@@ -8,7 +8,6 @@ import { useHabitRecords } from '@/hooks/useHabitRecords';
 import { useStepRecords } from '@/hooks/useStepRecords';
 import { useWeightRecords } from '@/hooks/useWeightRecords';
 import { AreaOverview } from '@/components/dashboard/AreaOverview';
-import { TodayTasks } from '@/components/dashboard/TodayTasks';
 import { UpcomingDeadlines } from '@/components/agenda/UpcomingDeadlines';
 import { useRows } from '@/hooks/useRows';
 import { calculateGoalProgress, isGoalActive } from '@/lib/calculations/goals';
@@ -19,7 +18,11 @@ import { ClipboardCheck } from 'lucide-react';
 import { WeeklySummary, type WeekMetrics } from '@/components/dashboard/WeeklySummary';
 import { GoalOverview } from '@/components/dashboard/GoalOverview';
 import { TodayList } from '@/components/dashboard/TodayList';
-import { DailyInfo } from '@/components/dashboard/DailyInfo';
+import { useJson } from '@/components/dashboard/DailyInfo';
+import { DayPlan } from '@/components/dashboard/DayPlan';
+import { WeekStrip } from '@/components/dashboard/WeekStrip';
+import { DailyJournal } from '@/components/dashboard/DailyJournal';
+import { describeWeather, type WeatherInfo } from '@/lib/inicio/types';
 import { LoadingState, ErrorState } from '@/components/ui/States';
 import {
   buildHabitContext,
@@ -35,9 +38,9 @@ import {
   toDateString,
   todayString,
 } from '@/lib/calculations/dates';
-import type { Habit, Task } from '@/types/database';
+import type { DayPart, Habit, Task } from '@/types/database';
 import { useUsdRate } from '@/components/finance/FinanceShared';
-import { debtTotals, formatMoney, monthKey, monthTotals } from '@/lib/calculations/finance';
+import { monthKey, monthTotals } from '@/lib/calculations/finance';
 
 export default function DashboardPage() {
   const { profile, loading: profileLoading } = useProfile();
@@ -76,7 +79,12 @@ export default function DashboardPage() {
   const { rows: financeMovements } = useRows('finance_movements', { order: [{ column: 'date', ascending: false }] });
   const { rows: financeDebts } = useRows('finance_debts', { eq: { status: 'activa' } });
   const financeMonth = monthTotals(financeMovements, monthKey(today), usdRate);
-  const financeDebt = debtTotals(financeDebts, usdRate);
+  const { rows: reflections, create: createReflection } = useRows('reflections', {
+    order: [
+      { column: 'date', ascending: false },
+      { column: 'created_at', ascending: false },
+    ],
+  });
 
   const dailyStepsGoal = profile?.daily_steps_goal ?? 10000;
 
@@ -161,68 +169,68 @@ export default function DashboardPage() {
     [weekRows],
   );
 
+  // Finanzas sin montos: solo el estado del mes y los vencimientos de la semana.
+  const dayOfMonth = new Date().getDate();
+  const debtsDueThisWeek = financeDebts.filter((debt) => {
+    if (!debt.due_day) return false;
+    const diff = (debt.due_day - dayOfMonth + 31) % 31;
+    return diff <= 7;
+  }).length;
+  const hasMovements = financeMovements.some((movement) => movement.date.startsWith(monthKey(today)));
+  const financeStatus = !hasMovements
+    ? { status: 'Sin movimientos', tone: 'neutral' as const }
+    : financeMonth.balance >= 0
+      ? { status: 'Mes en positivo', tone: 'good' as const }
+      : { status: 'Mes en negativo', tone: 'warn' as const };
+
+  const weekFrom = toDateString(currentWeekStart);
+  const weekTo = toDateString(addDays(currentWeekStart, 6));
+  const taskCountByDay = new Map<string, number>();
+  for (const task of tasks) {
+    if (task.due_date && task.due_date >= weekFrom && task.due_date <= weekTo) {
+      taskCountByDay.set(task.due_date, (taskCountByDay.get(task.due_date) ?? 0) + 1);
+    }
+  }
+  const reflectionDays = new Set(reflections.map((entry) => entry.date));
+  const todayReflections = reflections
+    .filter((entry) => entry.date === today)
+    .sort((a, b) => a.created_at.localeCompare(b.created_at));
+
   const loading =
     profileLoading || habitsLoading || habitRecordsLoading || stepsLoading || weightLoading || goalsLoading;
 
   if (loading) return <LoadingState label="Cargando tu panel…" />;
 
   return (
-    <div className="space-y-5 lg:space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-brand-800 px-6 py-6 text-white sm:px-7">
+    <div className="space-y-5">
+      <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+          <p className="text-sm capitalize text-sand-500">{formatLongDate(today)}</p>
+          <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
             {greeting()}
-          </h1>
-          <p className="mt-1 text-sm capitalize text-brand-200">
-            {formatLongDate(today)}
             {pendingToday > 0 ? (
-              <strong className="normal-case text-amber-300"> · {pendingToday} pendientes</strong>
+              <span className="ml-2 align-middle text-sm font-bold text-brand-600 dark:text-brand-200">
+                · {pendingToday} pendientes
+              </span>
             ) : null}
-          </p>
+          </h1>
         </div>
+        <HeaderWeather />
       </header>
 
-      <DailyInfo />
+      <WeekStrip
+        weekStart={currentWeekStart}
+        today={today}
+        taskCountByDay={taskCountByDay}
+        reflectionDays={reflectionDays}
+      />
 
       {habitsError ? <ErrorState message={habitsError} /> : null}
-
-      <AreaOverview
-        work={{
-          pending: tasks.filter((task) => task.area === 'trabajo').length,
-          dueSoon: deadlines.filter((deadline) => deadline.area === 'trabajo' && needsAttention(deadline)).length,
-        }}
-        personal={{
-          pending: tasks.filter((task) => task.area === 'personal').length,
-          nextDate: nextPersonalDate ? formatShortDate(nextPersonalDate.due_date) : null,
-        }}
-        health={{
-          habitsLabel:
-            dayCompletion.expected === 0 ? '—' : `${dayCompletion.completed}/${dayCompletion.expected}`,
-          stepsLabel: `${formatNumber(todaySteps)} pasos (${formatPercent(
-            dailyStepsGoal > 0 ? (todaySteps / dailyStepsGoal) * 100 : 0,
-            0,
-          )})`,
-        }}
-        goals={{
-          active: activeGoals.length,
-          averageProgress:
-            goalProgress.length === 0
-              ? null
-              : goalProgress.reduce((sum, value) => sum + value, 0) / goalProgress.length,
-        }}
-        finance={{
-          balanceLabel: formatMoney(financeMonth.balance),
-          detail:
-            financeDebt.count > 0
-              ? `saldo del mes · deudas ${formatMoney(financeDebt.balance)}`
-              : 'saldo del mes',
-        }}
-      />
 
       {reviewTime ? (
         <Link
           href="/revision"
-          className="flex items-center gap-3 rounded-3xl bg-amber-100 px-5 py-4 text-sm font-bold text-amber-800 transition hover:bg-amber-200 dark:bg-amber-400/15 dark:text-amber-100"
+          className="flex items-center gap-3 rounded-3xl bg-amber-50 px-5 py-3.5 text-sm font-bold text-amber-700 transition hover:bg-amber-100 dark:bg-amber-400/10 dark:text-amber-100"
         >
           <ClipboardCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
           <span className="flex-1">Se termina la semana: hacé tu revisión semanal guiada (5 minutos).</span>
@@ -230,25 +238,60 @@ export default function DashboardPage() {
         </Link>
       ) : null}
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <div className="space-y-5">
-        <TodayTasks
-          tasks={tasksForToday}
-          onDone={(task: Task) => void updateTask(task.id, { done: true, done_at: new Date().toISOString() })}
-        />
-        <TodayList
-          habits={todayHabits}
-          todaySteps={todaySteps}
-          stepsGoal={dailyStepsGoal}
-          stepsRecorded={stepRecords.some((record) => record.date === today)}
-          weightRecordsThisWeek={currentWeek.weightRecords}
-          weeklyByHabit={weeklyByHabit}
-          onToggleHabit={(habit, next) =>
-            void setRecord({ habitId: habit.id, date: today, completed: next })
-          }
-        />
+          <DayPlan
+            tasks={tasksForToday}
+            today={today}
+            onDone={(task: Task) => void updateTask(task.id, { done: true, done_at: new Date().toISOString() })}
+            onMove={(task: Task, part: DayPart | null) => void updateTask(task.id, { day_part: part })}
+          />
+          <AreaOverview
+            work={{
+              pending: tasks.filter((task) => task.area === 'trabajo').length,
+              dueSoon: deadlines.filter((deadline) => deadline.area === 'trabajo' && needsAttention(deadline)).length,
+            }}
+            personal={{
+              pending: tasks.filter((task) => task.area === 'personal').length,
+              nextDate: nextPersonalDate ? formatShortDate(nextPersonalDate.due_date) : null,
+            }}
+            health={{
+              habitsLabel:
+                dayCompletion.expected === 0 ? '—' : `${dayCompletion.completed}/${dayCompletion.expected}`,
+              stepsLabel: `${formatNumber(todaySteps)} pasos (${formatPercent(
+                dailyStepsGoal > 0 ? (todaySteps / dailyStepsGoal) * 100 : 0,
+                0,
+              )})`,
+            }}
+            goals={{
+              active: activeGoals.length,
+              averageProgress:
+                goalProgress.length === 0
+                  ? null
+                  : goalProgress.reduce((sum, value) => sum + value, 0) / goalProgress.length,
+            }}
+            finance={{
+              ...financeStatus,
+              detail:
+                debtsDueThisWeek > 0
+                  ? `${debtsDueThisWeek} ${debtsDueThisWeek === 1 ? 'vencimiento' : 'vencimientos'} esta semana`
+                  : 'sin vencimientos esta semana',
+            }}
+          />
+          <TodayList
+            habits={todayHabits}
+            todaySteps={todaySteps}
+            stepsGoal={dailyStepsGoal}
+            stepsRecorded={stepRecords.some((record) => record.date === today)}
+            weightRecordsThisWeek={currentWeek.weightRecords}
+            weeklyByHabit={weeklyByHabit}
+            onToggleHabit={(habit, next) =>
+              void setRecord({ habitId: habit.id, date: today, completed: next })
+            }
+          />
         </div>
         <div className="space-y-5">
+          <DailyJournal today={today} entries={todayReflections} onSave={(draft) => createReflection(draft)} />
           <UpcomingDeadlines title="Próximas fechas" limit={5} />
           <GoalOverview goals={goals} />
           <WeeklySummary
@@ -261,5 +304,18 @@ export default function DashboardPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Clima de Córdoba en una línea, para el encabezado. */
+function HeaderWeather() {
+  const state = useJson<WeatherInfo>('/api/inicio/clima');
+  if (state.status !== 'ok') return null;
+  const { label } = describeWeather(state.data.code);
+  return (
+    <p className="tabular rounded-full bg-white px-4 py-2 text-sm text-sand-600 shadow-card dark:bg-sand-900 dark:text-sand-300">
+      <span className="font-extrabold text-sand-900 dark:text-sand-100">{Math.round(state.data.temperature)}°</span>{' '}
+      {label} · Córdoba
+    </p>
   );
 }

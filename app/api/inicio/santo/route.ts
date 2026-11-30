@@ -17,8 +17,10 @@ function cleanText(raw: string): string {
     .trim();
 }
 
-export async function GET() {
-  const today = argentinaToday();
+export async function GET(request: Request) {
+  // Acepta ?date=YYYY-MM-DD para ver la lectura de otro día (Reflexiones).
+  const requested = new URL(request.url).searchParams.get('date');
+  const today = requested && /^\d{4}-\d{2}-\d{2}$/.test(requested) ? requested : argentinaToday();
   const date = today.replaceAll('-', '');
   const query = new URLSearchParams({ lang: 'SP', date, type: 'saint' });
 

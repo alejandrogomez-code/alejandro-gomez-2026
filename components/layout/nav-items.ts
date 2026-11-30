@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Accent } from '@/lib/accents';
-import { AREAS, FINANCE_META, GOALS_META } from '@/lib/areas';
+import { AREAS, FINANCE_META, GOALS_META, REFLECTIONS_META } from '@/lib/areas';
 
 export interface NavItem {
   href: string;
@@ -110,6 +110,15 @@ export const NAV_ITEMS: NavItem[] = [
       { href: '/finanzas/deudas', label: 'Deudas y plan de pago', icon: CreditCard, match: '/finanzas/deudas', accent: 'leaf' },
       { href: '/finanzas/inversiones', label: 'Inversiones', icon: LineChart, match: '/finanzas/inversiones', accent: 'leaf' },
     ],
+  },
+  {
+    href: REFLECTIONS_META.href,
+    label: REFLECTIONS_META.label,
+    short: REFLECTIONS_META.short,
+    icon: REFLECTIONS_META.icon,
+    match: '/reflexiones',
+    accent: REFLECTIONS_META.accent,
+    mobile: true,
   },
   { href: '/configuracion', label: 'Ajustes', icon: Settings, match: '/configuracion', accent: 'neutral' },
 ];

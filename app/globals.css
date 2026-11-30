@@ -5,33 +5,33 @@
 @layer base {
   :root {
     /* Colores usados por los gráficos de Recharts. */
-    --chart-line: #24164f;
-    --chart-weight: #16806f;
-    --chart-steps: #f2704a;
-    --chart-habits: #f5b524;
-    --chart-bar: #e9e0ff;
-    --chart-bar-active: #6b4fe0;
-    --chart-grid: #ece8f8;
-    --chart-axis: #8f88a8;
-    --chart-reference: #f2704a;
+    --chart-line: #2a4839;
+    --chart-weight: #2c7a63;
+    --chart-steps: #d48a68;
+    --chart-habits: #d4ad52;
+    --chart-bar: #dde9e1;
+    --chart-bar-active: #3f6b55;
+    --chart-grid: #f3f0e9;
+    --chart-axis: #9c968b;
+    --chart-reference: #d48a68;
     --chart-tooltip-bg: #ffffff;
-    --chart-tooltip-border: #e0daf0;
-    --chart-tooltip-text: #1e1537;
+    --chart-tooltip-border: #e8e3d9;
+    --chart-tooltip-text: #22251f;
   }
 
   .dark {
-    --chart-line: #ece8f8;
-    --chart-weight: #5fd4c0;
-    --chart-steps: #ff9474;
-    --chart-habits: #ffc94d;
-    --chart-bar: #2f2848;
-    --chart-bar-active: #b9a4ff;
-    --chart-grid: #241c3d;
-    --chart-axis: #8f88a8;
-    --chart-reference: #ff9474;
-    --chart-tooltip-bg: #1e1537;
-    --chart-tooltip-border: #2f2848;
-    --chart-tooltip-text: #ece8f8;
+    --chart-line: #f3f0e9;
+    --chart-weight: #9dd1bf;
+    --chart-steps: #e5b097;
+    --chart-habits: #e6cb85;
+    --chart-bar: #2d2b27;
+    --chart-bar-active: #9fc0ab;
+    --chart-grid: #2d2b27;
+    --chart-axis: #9c968b;
+    --chart-reference: #e5b097;
+    --chart-tooltip-bg: #22251f;
+    --chart-tooltip-border: #423f39;
+    --chart-tooltip-text: #f3f0e9;
   }
 
   html {
