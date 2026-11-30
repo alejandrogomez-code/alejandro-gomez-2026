@@ -21,6 +21,8 @@ export type DebtKind = 'tarjeta' | 'prestamo' | 'personal' | 'hipoteca' | 'otro'
 export type DebtStatus = 'activa' | 'cancelada';
 /** Momento del día de una tarea, para ordenar el Inicio. */
 export type DayPart = 'manana' | 'tarde' | 'noche';
+export type ClientStatus = 'activo' | 'inactivo';
+export type ClientMovementKind = 'factura' | 'pago';
 export type InvestmentKind = 'plazo_fijo' | 'fci' | 'dolares' | 'acciones' | 'cedears' | 'bonos' | 'cripto' | 'otro';
 
 export interface Database {
@@ -493,6 +495,112 @@ export interface Database {
         };
         Relationships: [];
       };
+      clients: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          cuit: string | null;
+          contact_name: string | null;
+          email: string | null;
+          phone: string | null;
+          address: string | null;
+          notes: string | null;
+          status: ClientStatus;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          name: string;
+          cuit?: string | null;
+          contact_name?: string | null;
+          email?: string | null;
+          phone?: string | null;
+          address?: string | null;
+          notes?: string | null;
+          status?: ClientStatus;
+        };
+        Update: {
+          name?: string;
+          cuit?: string | null;
+          contact_name?: string | null;
+          email?: string | null;
+          phone?: string | null;
+          address?: string | null;
+          notes?: string | null;
+          status?: ClientStatus;
+        };
+        Relationships: [];
+      };
+      client_tasks: {
+        Row: {
+          id: string;
+          user_id: string;
+          client_id: string;
+          title: string;
+          notes: string | null;
+          due_date: string | null;
+          status: TaskStatus;
+          completed_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          client_id: string;
+          title: string;
+          notes?: string | null;
+          due_date?: string | null;
+          status?: TaskStatus;
+          completed_at?: string | null;
+        };
+        Update: {
+          title?: string;
+          notes?: string | null;
+          due_date?: string | null;
+          status?: TaskStatus;
+          completed_at?: string | null;
+        };
+        Relationships: [];
+      };
+      client_movements: {
+        Row: {
+          id: string;
+          user_id: string;
+          client_id: string;
+          date: string;
+          kind: ClientMovementKind;
+          number: string | null;
+          description: string | null;
+          amount: number;
+          currency: Currency;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          client_id: string;
+          date?: string;
+          kind: ClientMovementKind;
+          number?: string | null;
+          description?: string | null;
+          amount: number;
+          currency?: Currency;
+        };
+        Update: {
+          date?: string;
+          kind?: ClientMovementKind;
+          number?: string | null;
+          description?: string | null;
+          amount?: number;
+          currency?: Currency;
+        };
+        Relationships: [];
+      };
       reflections: {
         Row: {
           id: string;
@@ -772,6 +880,9 @@ export type Task = Database['public']['Tables']['tasks']['Row'];
 export type Deadline = Database['public']['Tables']['deadlines']['Row'];
 export type Book = Database['public']['Tables']['books']['Row'];
 export type Note = Database['public']['Tables']['notes']['Row'];
+export type Client = Database['public']['Tables']['clients']['Row'];
+export type ClientTask = Database['public']['Tables']['client_tasks']['Row'];
+export type ClientMovement = Database['public']['Tables']['client_movements']['Row'];
 export type Reflection = Database['public']['Tables']['reflections']['Row'];
 export type WeeklyReview = Database['public']['Tables']['weekly_reviews']['Row'];
 export type FinanceDebt = Database['public']['Tables']['finance_debts']['Row'];

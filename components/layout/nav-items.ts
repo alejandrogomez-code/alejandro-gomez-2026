@@ -1,4 +1,5 @@
 import {
+  Building2,
   ArrowLeftRight,
   BookOpen,
   CreditCard,
@@ -63,6 +64,7 @@ export const NAV_ITEMS: NavItem[] = [
     children: [
       { href: '/trabajo', label: 'Pendientes', icon: ListTodo, match: '/trabajo', exact: true, accent: 'plum' },
       { href: '/proyectos', label: 'Proyectos', icon: FolderKanban, match: '/proyectos', accent: 'plum' },
+      { href: '/trabajo/clientes', label: 'Clientes', icon: Building2, match: '/trabajo/clientes', accent: 'plum' },
       { href: '/trabajo/vencimientos', label: 'Vencimientos', icon: CalendarClock, match: '/trabajo/vencimientos', accent: 'plum' },
       { href: '/trabajo/reuniones', label: 'Reuniones', icon: Users, match: '/trabajo/reuniones', accent: 'plum' },
     ],
