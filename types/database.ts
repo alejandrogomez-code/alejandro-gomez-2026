@@ -566,6 +566,33 @@ export interface Database {
         };
         Relationships: [];
       };
+      client_task_files: {
+        Row: {
+          id: string;
+          user_id: string;
+          client_id: string;
+          task_id: string;
+          name: string;
+          path: string;
+          size: number | null;
+          mime_type: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          client_id: string;
+          task_id: string;
+          name: string;
+          path: string;
+          size?: number | null;
+          mime_type?: string | null;
+        };
+        Update: {
+          name?: string;
+        };
+        Relationships: [];
+      };
       client_movements: {
         Row: {
           id: string;
@@ -882,6 +909,7 @@ export type Book = Database['public']['Tables']['books']['Row'];
 export type Note = Database['public']['Tables']['notes']['Row'];
 export type Client = Database['public']['Tables']['clients']['Row'];
 export type ClientTask = Database['public']['Tables']['client_tasks']['Row'];
+export type ClientTaskFile = Database['public']['Tables']['client_task_files']['Row'];
 export type ClientMovement = Database['public']['Tables']['client_movements']['Row'];
 export type Reflection = Database['public']['Tables']['reflections']['Row'];
 export type WeeklyReview = Database['public']['Tables']['weekly_reviews']['Row'];
